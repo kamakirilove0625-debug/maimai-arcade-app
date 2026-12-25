@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>maimai でらっくす MAGiCAL</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #070d1f; color: #fff; font-family: sans-serif; overflow-x: hidden; }
+  .top-bar { display: flex; justify-content: space-between; background: #000; padding: 6px 10px; font-size: 11px; color: #0f0; border-bottom: 1px solid #333; }
+  .profile-bar { display: flex; justify-content: space-between; align-items: center; background: #0d1b38; padding: 10px 12px; border-bottom: 2px solid #2a5298; }
+  .rating-badge { padding: 6px 12px; border-radius: 8px; font-weight: bold; background: #666; color: #fff; font-size: 14px; }
+  .screen { display: none; padding: 14px; min-height: 85vh; text-align: center; }
+  .screen.active { display: block; }
+  .btn { display: block; width: 100%; padding: 14px; margin: 10px 0; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
+  .btn-blue { background: linear-gradient(135deg, #1e88e5, #1565c0); }
+  .btn-pink { background: linear-gradient(135deg, #ec407a, #c2185b); }
+  .btn-green { background: linear-gradient(135deg, #43a047, #2e7d32); }
+  .btn-orange { background: linear-gradient(135deg, #fb8c00, #ef6c00); }
+  .btn-purple { background: linear-gradient(135deg, #8e24aa, #6a1b9a); }
+  .btn-gray { background: #455a64; }
+  .card { background: #101e3d; border: 1px solid #2c4a87; border-radius: 12px; padding: 14px; margin: 10px 0; text-align: left; }
+  input { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: none; font-size: 15px; }
+  .title-logo { font-size: 34px; font-weight: 900; color: #ffeb3b; text-shadow: 0 0 15px #ff4081; margin: 40px 0 10px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span id="netStatus">ALL.Net [ONLINE] | Aime [READY]</span>
+  <span id="creditStatus">TRACK 1/3 | CREDIT(S) 1</span>
+</div>
+
+<div class="profile-bar" onclick="openScreen('screen-aime')">
+  <div>
+    <div id="uiPlayerName" style="font-weight:bold;font-size:15px;">GUEST (タップしてAime認証)</div>
+    <div id="uiAimeCode" style="font-size:11px;color:#80d8ff;">未登録</div>
+  </div>
+  <div id="uiRatingBadge" class="rating-badge">RATING: 0</div>
+</div>
+
+<!-- 1. タイトル画面 -->
+<div id="screen-title" class="screen active">
+  <div style="color:#4fc3f7;font-size:13px;margin-top:15px;">SEGA / ALL.Net / Aime</div>
+  <div class="title-logo">maimai でらっくす<br>MAGiCAL</div>
+  <div style="color:#fff;font-size:14px;margin-bottom:30px;">〜 ARCADE COMPLETE EDITION 〜</div>
+  <button class="btn btn-blue" onclick="goAimeFromTitle()">【 Aimeカードをタッチしてください 】<br><span style="font-size:12px;">Aime / バナパスポート / おサイフケータイ対応 (サーバー認証)</span></button>
+  <button class="btn btn-pink" onclick="goCaution()">ゲストでプレイ (画面をタッチしてスタート)</button>
+</div>
+
+<!-- 2. 本物のサーバー通信Aime登録画面 -->
+<div id="screen-aime" class="screen">
+  <h3 style="color:#4fc3f7;">◆ ALL.Net / Aime オンライン認証 ◆</h3>
+  <div id="aimeServerMsg" style="color:#69f0ae;font-size:13px;margin-bottom:10px;">サーバー待機中...</div>
+  <div class="card">
+    <button class="btn btn-blue" onclick="scanAimeCard()">Aimeカードをタッチ (20桁コード自動発行)</button>
+    <label>プレイヤー名 (全角8文字まで)</label>
+    <input id="inPlayerName" value="ｍａｉｍａｉ" maxlength="8">
+    <label>Aimeアクセスコード (20桁)</label>
+    <input id="inAimeCode" value="30001234567890123456" maxlength="20">
+    <label>接続先クラウドサーバーURL (Firebase等に変更可)</label>
+    <input id="inServerUrl" value="https://httpbin.org">
+    <button class="btn btn-green" onclick="registerAimeOnline()">サーバーへ新規登録 ＆ データ同期 (ONLINE)</button>
+    <button class="btn btn-orange" onclick="loadAimeOnline()">既存コードでサーバーから引き継ぎ (GET)</button>
+  </div>
+  <button class="btn btn-gray" onclick="goCaution()">次へ進む</button>
+</div>
+
+<!-- 3. 注意事項画面 -->
+<div id="screen-caution" class="screen">
+  <h3 style="color:#ffeb3b;">◆ ゲームプレイの注意事項 ◆</h3>
+  <div class="card" style="line-height:1.8;font-size:14px;">
+    1. 画面やボタンを強く叩きすぎないでください。<br>
+    2. プレイ中は周囲の人や物にぶつからないようご注意ください。<br>
+    3. ヘッドホン・イヤホン使用時は音量にご注意ください。<br>
+    4. 体調がすぐれない時は無理をせず休憩してください。
+  </div>
+  <button class="btn btn-green" onclick="openScreen('screen-home')">確認してモード選択へ！ (OK)</button>
+</div>
+
+<!-- 4. メインハブ（各モード・機能モジュール読込先） -->
+<div id="screen-home" class="screen">
+  <h3 style="color:#ffeb3b;">◆ MODE SELECT（モード選択） ◆</h3>
+  <div id="homeModules"></div>
+</div>
+
+<script src="app-core.js"></script>
+<script src="app-modes.js"></script>
+<script src="app-kaleidx.js"></script>
+<script src="app-social.js"></script>
+<script src="app-game.js"></script>
+</body>
+</html>
