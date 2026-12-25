@@ -25,10 +25,9 @@ jobs:
 
       - name: Initialize Capacitor Android Project
         run: |
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          printf '{"name":"maimai-arcade-app","version":"1.0.0"}\n' > package.json
           printf '{"appId":"com.custom.maimai.arcade","appName":"maimaiDeluxe","webDir":"www"}\n' > capacitor.config.json
-          mkdir -p android/app/src/main/assets
+          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
           npx cap add android
           sed -i 's/maimaiDeluxe/maimai でらっくす MAGiCAL/g' android/app/src/main/res/values/strings.xml
           npx cap sync android
