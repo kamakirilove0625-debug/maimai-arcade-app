@@ -26,9 +26,10 @@ jobs:
       - name: Initialize Capacitor Android Project
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "maimai でらっくす MAGiCAL" "com.custom.maimai.arcade" --web-dir=www
           npx cap add android
+          npx cap sync android
 
       - name: Build Debug APK
         run: |
