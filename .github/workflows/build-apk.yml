@@ -27,8 +27,10 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "maimai でらっくす MAGiCAL" "com.custom.maimai.arcade" --web-dir=www
+          printf '{"appId":"com.custom.maimai.arcade","appName":"maimaiDeluxe","webDir":"www"}\n' > capacitor.config.json
+          mkdir -p android/app/src/main/assets
           npx cap add android
+          sed -i 's/maimaiDeluxe/maimai でらっくす MAGiCAL/g' android/app/src/main/res/values/strings.xml
           npx cap sync android
 
       - name: Build Debug APK
