@@ -18,7 +18,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build Pure Android WebView APK
+      - name: Build Android WebView APK
         run: |
           mkdir -p app/src/main/java/com/custom/maimai
           mkdir -p app/src/main/res/values
